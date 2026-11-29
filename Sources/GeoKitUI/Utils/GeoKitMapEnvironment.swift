@@ -20,6 +20,16 @@ public struct GeoKitMapRenderedKey: PreferenceKey {
 }
 
 /// When true, the map owns pan/zoom gestures; host chrome should defer competing drag handlers.
+
+/// When true, the live map surface is visible (cover lifted, camera settled) — not merely a frozen underlay.
+public struct GeoKitLiveSurfaceRevealedKey: PreferenceKey {
+    public static var defaultValue = false
+
+    public static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
 public struct GeoKitMapInteractiveGesturesKey: PreferenceKey {
     public static var defaultValue = false
 
@@ -111,7 +121,7 @@ public extension EnvironmentValues {
         set { self[GeoKitMapIsTransitioningKey.self] = newValue }
     }
 
-    /// Scales live-map snapshot cross-fade (pair with host ``AX.Animation.speed`` when using Accord).
+    /// Scales live-map snapshot cross-fade (pair with host ``CX.Animation.speed`` when using Corio).
     var geokitAnimationSpeed: Double {
         get { self[GeoKitAnimationSpeedKey.self] }
         set { self[GeoKitAnimationSpeedKey.self] = newValue }

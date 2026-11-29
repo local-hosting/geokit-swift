@@ -25,6 +25,8 @@ public struct MapContentRequest: Sendable, Equatable, Identifiable {
     public var snapshotPriority: MapSnapshotPriority
     /// Host-owned token bumped when live pin coordinates change — forces map content refresh.
     public var livePinGeometryEpoch: Int
+    /// When true, the live GL surface owns pan/zoom — ignore declared-camera churn.
+    public var locksLiveViewport: Bool
     /// Tier D — prefetch tiles for this area when the map context loads.
     public var offlineContext: MapOfflineContextLoad?
 
@@ -42,6 +44,7 @@ public struct MapContentRequest: Sendable, Equatable, Identifiable {
         selectedPinId: UUID? = nil,
         snapshotPriority: MapSnapshotPriority = .background,
         livePinGeometryEpoch: Int = 0,
+        locksLiveViewport: Bool = false,
         offlineContext: MapOfflineContextLoad? = nil
     ) {
         self.id = id
@@ -57,11 +60,12 @@ public struct MapContentRequest: Sendable, Equatable, Identifiable {
         self.selectedPinId = selectedPinId
         self.snapshotPriority = snapshotPriority
         self.livePinGeometryEpoch = livePinGeometryEpoch
+        self.locksLiveViewport = locksLiveViewport
         self.offlineContext = offlineContext
     }
 
-    /// Full-screen live maps only — collapsed cards and transition snapshots pass touches to host chrome.
+    /// Live maps accept pin taps in collapsed cards; expanded-only pan/zoom is enforced by the host shell.
     public var mapAcceptsUserInteraction: Bool {
-        isExpanded && phase == .live
+        phase == .live
     }
 }

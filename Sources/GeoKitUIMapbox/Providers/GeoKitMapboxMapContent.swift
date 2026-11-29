@@ -31,8 +31,11 @@ struct GeoKitMapboxMapContent: View {
                 seedSelectedPinIfNeeded()
                 trackedIdentity = LiveMapRequestIdentity(request: request)
             }
-            .onChange(of: transitionSnapshot) { _, _ in
+            .onChange(of: transitionSnapshot) { _, snapshot in
+                // Poster refresh while collapsed live runs must not swap the cover bitmap once seeded.
+                guard collapsedSnapshot == nil else { return }
                 seedTransitionSnapshotIfNeeded()
+                _ = snapshot
             }
             .onChange(of: request.id) { _, _ in
                 handleCardIdentityChange()
@@ -42,6 +45,9 @@ struct GeoKitMapboxMapContent: View {
             }
             .onChange(of: request.cameraFrame) { _, frame in
                 guard let frame else { return }
+                guard LiveMapViewportLockPolicy.shouldApplyDeclaredCameraRetarget(
+                    locksLiveViewport: request.locksLiveViewport
+                ) else { return }
                 // Never jump the live map backward to a lagging store/request frame. The user may
                 // already be looking at a newer pan held in ``GeoKitLiveCameraCache``.
                 if let live = GeoKitLiveCameraCache.frame(for: request.id),
@@ -49,6 +55,9 @@ struct GeoKitMapboxMapContent: View {
                     return
                 }
                 applyCameraFrame(frame)
+            }
+            .onChange(of: request.livePinGeometryEpoch) { _, _ in
+                retargetForPinGeometryChange()
             }
             .onChange(of: request.selectedPinId) { _, pinId in
                 selectedPinId = pinId
@@ -85,6 +94,18 @@ struct GeoKitMapboxMapContent: View {
         }
     }
 
+    /// Venues/geofence landed after a null-island warm — follow the card's declared camera and pins.
+    private func retargetForPinGeometryChange() {
+        seedSelectedPinIfNeeded()
+        guard LiveMapViewportLockPolicy.shouldApplyDeclaredCameraRetarget(
+            locksLiveViewport: request.locksLiveViewport
+        ) else { return }
+        GeoKitLiveCameraCache.remove(for: request.id)
+        appliedCameraFrame = nil
+        liveCameraState = nil
+        applyCameraFrame(request.cameraFrame)
+    }
+
     private func resetForCardChange() {
         appliedCameraFrame = nil
         collapsedSnapshot = nil
@@ -108,8 +129,8 @@ struct GeoKitMapboxMapContent: View {
         selectedPinId = request.selectedPinId
     }
 
-    private func togglePinSelection(_ pin: MapPin) {
-        selectedPinId = selectedPinId == pin.id ? nil : pin.id
+    private func selectPin(_ pin: MapPin) {
+        selectedPinId = pin.id
     }
 
     private func applyCameraFrame(_ frame: MapCameraFrame?) {
@@ -146,7 +167,7 @@ struct GeoKitMapboxMapContent: View {
                 isMinusEnabled: $isMinusEnabled,
                 liveCameraState: $liveCameraState,
                 selectedPinId: selectedPinId,
-                onPinTap: { pin, _ in togglePinSelection(pin) },
+                onPinTap: { pin, _ in selectPin(pin) },
                 onPinInteractionBegan: {},
                 // Fall back to the bridged transition snapshot directly: `collapsedSnapshot` is only seeded in
                 // `onAppear`/`onChange`, which SwiftUI defers while `isTransitioning` is true. On the focused center slot

@@ -1,11 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Layout-agnostic host composition inputs — callers map collection UI (deck, carousel, etc.) to these flags.
-
-/// Provider-neutral rules for when a host-owned inline map surface mounts, transitions, or passes through live tiles.
 public enum MapHostInlineSurfacePolicy {
-    /// Root hoisted host owns the one live GeoKit surface during expand/collapse hero morph.
     public static func rootHostOwnsLiveSurface(
         usesInlineLiveSlice: Bool,
         usesExternalLiveHost: Bool,
@@ -17,7 +13,6 @@ public enum MapHostInlineSurfacePolicy {
         return false
     }
 
-    /// Expanded hero overlay keeps a transparent hole once live tiles exist so the root host is visible.
     public static func showsTransparentRootLivePassThrough(
         isExpandedOverlay: Bool,
         isMapRendered: Bool,
@@ -129,25 +124,27 @@ public enum MapHostInlineSurfacePolicy {
         isExpandLiveHandoff: Bool = false,
         cardDragOffset: CGFloat
     ) -> Bool {
-        // Video-style: never mount inline Mapbox Metal in-card.
-        // Collapsed stays static poster (swipe-safe). Expanded live paints from the root
-        // ``AXMapMediaHost`` only — mounting both inline + root remount-fights GeoKit.
         _ = usesInlineLiveSlice
-        _ = usesExternalLiveHost
-        _ = isExpanded
-        _ = isExpandedOverlay
-        _ = isFocused
-        _ = isVisiblePeek
-        _ = isLiveCard
         _ = mediaKeepAlive
         _ = isMapRendered
         _ = collectionExpanded
-        _ = isCollapsing
-        _ = isHeroFrameMorphing
         _ = collectionIsTransitioning
-        _ = isCollapseLiveHandoff
-        _ = isExpandLiveHandoff
         _ = cardDragOffset
-        return false
+        _ = isVisiblePeek
+
+        // Expanded hero and morph handoffs use the root host — never duplicate inline Metal.
+        if isExpandedOverlay || isExpanded { return false }
+        if isCollapsing || isCollapseLiveHandoff { return false }
+        if isExpandLiveHandoff || isHeroFrameMorphing { return false }
+
+        // Collapsed stack/deck: paint live GeoKit in the focused card hole instead of an
+        // endless static-poster spinner while the session map warms off-screen.
+        guard usesExternalLiveHost, isFocused else { return false }
+        // Once inline live has revealed, keep the surface mounted through brief live-owner
+        // hiccups (poster refresh / collapsed-warm debounce) so the card does not flip back
+        // to the static bitmap while ``isMapRendered`` stays latched.
+        if usesInlineLiveSlice, isMapRendered { return true }
+        guard isLiveCard else { return false }
+        return true
     }
 }
