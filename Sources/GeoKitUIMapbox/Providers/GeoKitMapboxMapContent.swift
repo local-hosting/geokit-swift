@@ -48,6 +48,12 @@ struct GeoKitMapboxMapContent: View {
                 guard LiveMapViewportLockPolicy.shouldApplyDeclaredCameraRetarget(
                     locksLiveViewport: request.locksLiveViewport
                 ) else { return }
+                // Never jump the live map backward to a lagging store/request frame. The user may
+                // already be looking at a newer pan held in ``GeoKitLiveCameraCache``.
+                if let live = GeoKitLiveCameraCache.frame(for: request.id),
+                   !live.isApproximatelyEqual(to: frame) {
+                    return
+                }
                 applyCameraFrame(frame)
             }
             .onChange(of: request.livePinGeometryEpoch) { _, _ in

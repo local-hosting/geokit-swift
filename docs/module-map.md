@@ -1,21 +1,17 @@
 # GeoKit Swift module map
 
-| Node export | Swift target | Swift path | Parity tier |
-|-------------|--------------|------------|-------------|
-| `@geokit` / `utils/bounds` | GeoKitCore | `Utils/bounds/` | 1 |
-| `@geokit/bearing` | GeoKitCore | `Utils/bearing/` | 1 |
-| `@geokit/coordinates` | GeoKitCore | `Utils/coordinates/` | 1 |
-| `@geokit/distance` | GeoKitCore | `Utils/distance/` | 1 |
-| `@geokit/h3` | GeoKitCore | `Utils/h3/` | 1 |
-| `@geokit/geohash` | GeoKitCore | `Utils/geohash/` | 1 |
-| `@geokit/geojson` | GeoKitCore | `Utils/geojson/`, `Types/GeoJSONTypes.swift` | 1 |
-| `src/types` (geo) | GeoKitCore | `Types/` | 1 |
-| `src/constants` | GeoKitCore | `Constants/` | 1 |
-| host map request types | GeoKitContract | `Types/` | 2 |
-| map lifecycle / stage policy | GeoKitContract | `Lifecycle/`, `Policy/` | 2 |
-| runtime registration | GeoKitContract | `Runtime/` | 2 |
-| `@geokit/ui` map lifecycle | GeoKitUI | `Utils/GeoKitMapLifecycle.swift`, `Components/Map/` | 2 |
-| `@geokit/ui` | GeoKitUI | `Components/`, `Utils/`, `Bootstrap/` | 2 |
-| `dlopen` registration | GeoKit | `Register/` | 2 |
+**Folder layout (Utils vs UI):** [folder-structure.md](folder-structure.md) · TypeScript canonical: [geokit `folder-structure.md`](../geokit/docs/folder-structure.md).
 
-See [`parity.md`](parity.md) for API-level fixture coverage.
+**TypeScript ↔ Swift imports and API names:** see the cheat sheet in [geokit `parity.md`](../geokit/docs/parity.md#api-cheat-sheet-cross-platform).
+
+Quick path reference (Swift target → `Sources/`):
+
+| Swift target | Folder |
+|--------------|--------|
+| GeoKitCore | `GeoKitCore/Utils/{bounds,bearing,coordinates,distance,geohash,geojson,h3,turf,…}/`, `Types/`, `Constants/` — Node export names also live in mirrored files (`CalculateZoom.swift`, `Encode.swift`, `AlongPath.swift`, …) |
+| GeoKitContract | `GeoKitContract/{Types,Lifecycle,Policy,Runtime,Providers}/` + `Offline.swift` (same exports as `contract/offline.ts`) |
+| GeoKitUI | `GeoKitUI/{Components,Bootstrap,Utils,Policy,Stores}/` |
+| GeoKitUIMapbox | `GeoKitUIMapbox/` |
+| GeoKit | `GeoKit/Register/` |
+
+Fixture tiers and epsilons: [geokit `parity.md` — Tiers](../geokit/docs/parity.md#tiers). Swift-only notes: [`parity.md`](parity.md).

@@ -2,7 +2,7 @@
 import GeoKitCh3
 import Foundation
 
-/// H3 helpers shaped like Node `@corio-platforms/geokit` `/h3`.
+/// H3 helpers shaped like Node `@local-hosting/geokit` `/h3`.
 ///
 /// Backed directly by Uber's H3 C library (vendored as the `GeoKitCh3` binary
 /// framework) so no C source target is compiled into the build graph.
@@ -79,6 +79,31 @@ public enum H3 {
         var result: Int32 = 0
         try check(areNeighborCells(try validatedCell(cellID1), try validatedCell(cellID2), &result))
         return result == 1
+    }
+
+    /// Roll a cell up/down to a target resolution (compact hex id out).
+    public static func normalizeToResolution(_ cellID: String, resolution: Int) throws -> String {
+        let trimmed = cellID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return trimmed }
+
+        var cell = try validatedCell(trimmed)
+        var res = Int(getResolution(cell))
+
+        while res > resolution {
+            var parent: H3Index = 0
+            try check(cellToParent(cell, Int32(res - 1), &parent))
+            cell = parent
+            res -= 1
+        }
+
+        if res < resolution {
+            var center = LatLng(lat: 0, lng: 0)
+            try check(cellToLatLng(cell, &center))
+            let coordinate = latLon(center)
+            cell = try validatedCell(try coordinatesToCell(coordinate, resolution: resolution))
+        }
+
+        return cellString(cell)
     }
 
     /// Average hexagon edge length at a resolution (meters).

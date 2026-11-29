@@ -3,6 +3,7 @@
 import GeoKitContract
 import GeoKitUI
 import MapboxCommon
+import MapboxMaps
 import SwiftUI
 
 @MainActor
@@ -28,6 +29,15 @@ enum GeoKitMapboxBootstrap {
         LiveMapSnapshotCoordinator.canStartSnapshotCapture = {
             GeoKitMapboxLiveMapRegistry.canStartSnapshotCapture
         }
+        GeoKitRuntime.prefetchOfflineRegionOnContextLoad = { prefetchRequest, contentRequest in
+            guard let styleURI = StyleURI(rawValue: contentRequest.mapStyleURI) else { return }
+            _ = GeoKitMapboxOfflineRegionStore.shared.prefetch(
+                request: prefetchRequest,
+                styleURI: styleURI,
+                policy: contentRequest.offlineContext?.policy ?? .cacheFirst,
+                completion: { _ in }
+            )
+        }
         LiveMapSnapshotCoordinator.waitUntilSafeForSnapshot = {
             try await GeoKitMapboxLiveMapRegistry.waitUntilSafeForSnapshot()
         }
@@ -45,6 +55,7 @@ enum GeoKitMapboxBootstrap {
 
     static func resetForTesting() {
         didRegister = false
+        GeoKitRuntime.prefetchOfflineRegionOnContextLoad = nil
     }
 }
 

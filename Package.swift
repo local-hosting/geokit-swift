@@ -41,6 +41,7 @@ let package = Package(
             name: "GeoKitUI",
             dependencies: [
                 .target(name: "GeoKitContract"),
+                .target(name: "GeoKitCore"),
             ]
         ),
         .target(
@@ -62,7 +63,7 @@ let package = Package(
         ),
         .testTarget(
             name: "GeoKitCoreTests",
-            dependencies: ["GeoKitCore"],
+            dependencies: ["GeoKitCore", "GeoKitContract"],
             resources: [.process("Fixtures")]
         ),
         .testTarget(

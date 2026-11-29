@@ -1,15 +1,15 @@
 # GeoKit (Swift)
 
-Swift counterpart to [`@corio-platforms/geokit`](https://github.com/corio-platforms/geokit) — geo math in **GeoKitCore**, map UI in **GeoKitUI**, runtime contract in **GeoKitContract**, dynamic registration in **GeoKit**.
+Swift counterpart to [`@local-hosting/geokit`](https://github.com/local-hosting/geokit) — geo math in **GeoKitCore**, map UI in **GeoKitUI**, runtime contract in **GeoKitContract**, dynamic registration in **GeoKit**.
 
 ## Targets
 
 | Target | Role | Node equivalent |
 |--------|------|-----------------|
-| **GeoKitCore** | Bounds, distance, bearing, coordinates, H3 — no Mapbox | `@geokit` root / `utils/*` |
+| **GeoKitCore** | Bounds, distance, bearing, coordinates, H3 — no Mapbox | `@local-hosting/geokit/core`, `@local-hosting/geokit/h3` |
 | **GeoKitContract** | `GeoKitRuntime`, `MapContentRequest` — linked by host before dlopen | app wiring + `types/` |
 | **GeoKitUIMapbox** | Mapbox provider, snapshots, live surface | optional Mapbox dep |
-| **GeoKitUI** | SwiftUI map surface, markers, snapshots, theme | `@geokit/ui` |
+| **GeoKitUI** | SwiftUI map surface, markers, snapshots, theme | `@local-hosting/geokit/ui` |
 | **GeoKit** | `dlopen` entry + `GeoKitRegister` | side-effect registration |
 | **GeoKitTestApp** | Standalone iOS demo (`GeoKitTestApp/GeoKitTestApp.xcodeproj`) | geokit Vite demo |
 
@@ -76,7 +76,7 @@ Apps that link map UI directly (no `dlopen`) can depend on **GeoKitUI** + **GeoK
 
 ## H3
 
-H3 indexing uses the [`SwiftyH3`](https://github.com/pawelmajcher/SwiftyH3) package (wraps Uber's H3 C library). `GeoKitCore`'s `H3` enum is a thin adapter over it. Bump the version range in `Package.swift` when updating.
+H3 indexing uses the [`SwiftyH3`](https:/github.com/pawelmajcher/SwiftyH3) package (wraps Uber's H3 C library). `GeoKitCore`'s `H3` enum is a thin adapter over it. Bump the version range in `Package.swift` when updating.
 
 ## Development
 
@@ -92,25 +92,27 @@ swift test --filter GeoKitContractTests
 `Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json` is the cross-platform contract. Regenerate from Node with:
 
 ```bash
-yarn --cwd ../geokit export:parity-fixtures
+bash ../geokit/src/utils/geo/scripts/verify-parity.sh
 ```
+
+From the `local-hosting` repo root: `bash geokit/src/utils/geo/scripts/verify-parity.sh`. See [`geokit/docs/parity.md`](../geokit/docs/parity.md).
 
 ## Related
 
-- Node geokit: `../geokit` (corio monorepo nested repo)
+- Node geokit: [`../geokit`](../geokit) (sibling in the local-hosting workspace)
 - Plan: Swift GeoKit package migration phases (Places stack-first shell → map content → offline)
 
 ## Map provider switching
 
-Mirrors `@geokit/ui` provider selection:
+Mirrors `@local-hosting/geokit/ui` provider selection:
 
 ```swift
 import GeoKitContract
 
-// Global default (before registerMapContent)
+/ Global default (before registerMapContent)
 GeoKitMapProviderRegistry.configure(provider: .apple, apple: .init(mapStyle: .standard))
 
-// Per-map override
+/ Per-map override
 MapContentRequest(
     id: "card-1",
     phase: .live,

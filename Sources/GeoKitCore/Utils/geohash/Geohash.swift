@@ -13,10 +13,14 @@ public struct GeohashNeighbors: Equatable, Sendable {
     public var array: [String] { [n, ne, e, se, s, sw, w, nw] }
 }
 
-/// Geohash helpers shaped like Node `@corio-platforms/geokit` `/geohash`.
+/// Geohash helpers shaped like Node `@local-hosting/geokit` `/geohash`.
 public enum Geohash {
     private static let base32 = Array("0123456789bcdefghjkmnpqrstuvwxyz")
     private static let validPattern = try! NSRegularExpression(pattern: "^[0-9b-hjkmnp-z]+$")
+
+    public static func encodeGeohash(_ coordinate: LatLon, precision: Int = 10) -> String {
+        encode(coordinate, precision: precision)
+    }
 
     public static func encode(_ coordinate: LatLon, precision: Int = 10) -> String {
         let lat = coordinate.latitude
