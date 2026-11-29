@@ -1,5 +1,7 @@
 # GeoKit Swift module map
 
+**Folder layout (Utils vs UI):** [folder-structure.md](folder-structure.md) · TypeScript canonical: [geokit `folder-structure.md`](../geokit/docs/folder-structure.md).
+
 **TypeScript ↔ Swift imports and API names:** see the cheat sheet in [geokit `parity.md`](../geokit/docs/parity.md#api-cheat-sheet-cross-platform).
 
 Quick path reference (Swift target → `Sources/`):

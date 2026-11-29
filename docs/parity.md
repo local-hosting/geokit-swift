@@ -9,7 +9,7 @@ Provider checklist: [`providers.md`](providers.md).
 From the local-hosting repo root:
 
 ```bash
-bash geokit/src/core/scripts/verify-parity.sh
+bash geokit/src/utils/geo/scripts/verify-parity.sh
 ```
 
 Or from `geokit/`: `yarn verify:parity`. Export / drift-check details: [geokit `parity.md` — Fixture contract](../geokit/docs/parity.md#fixture-contract).
@@ -27,6 +27,10 @@ Or from `geokit/`: `yarn verify:parity`. Export / drift-check details: [geokit `
 | `MapStagePolicyResolver` | `MapStagePolicyResolver` (GeoKitContract) |
 | `whenStyleReady`, `delayForWebGLRelease` | `GeoKitMapLifecycle.waitForStyleReady`, `.delayForWebGLRelease` |
 | `STUCK_PLACEHOLDER_MS`, WebGL budget | `GeoKitMapLifecycleConstants` |
+
+## Web-only map surface
+
+`@local-hosting/geokit/ui/elements-lite` (custom-element slim embed) has **no Swift module**. Parity for lifecycle and offline policy stays on **Tier 2** (`GeoKitUI`, `GeoKitContract`); use native map hosts (MapKit / Mapbox) instead of DOM elements.
 
 ## Swift-specific behavior
 
