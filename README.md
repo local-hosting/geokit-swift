@@ -92,10 +92,10 @@ swift test --filter GeoKitContractTests
 `Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json` is the cross-platform contract. Regenerate from Node with:
 
 ```bash
-bash ../geokit/src/core/scripts/verify-parity.sh
+bash ../geokit/src/utils/geo/scripts/verify-parity.sh
 ```
 
-From the `local-hosting` repo root: `bash geokit/src/core/scripts/verify-parity.sh`. See [`geokit/docs/parity.md`](../geokit/docs/parity.md).
+From the `local-hosting` repo root: `bash geokit/src/utils/geo/scripts/verify-parity.sh`. See [`geokit/docs/parity.md`](../geokit/docs/parity.md).
 
 ## Related
 
