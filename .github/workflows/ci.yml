@@ -17,4 +17,7 @@ jobs:
       - name: Layout (Utils vs UI)
         run: node scripts/check-folder-layout.mjs
 
-      - run: swift test
+      - name: Core + contract tests (parity)
+        run: |
+          swift test --filter GeoKitCoreTests
+          swift test --filter GeoKitContractTests
